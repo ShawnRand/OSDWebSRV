@@ -8,7 +8,7 @@
     no PowerShell 6+ features are required.
 
 .PARAMETER ServiceBaseUrl
-    Base URL of the OSD Web Service, e.g. https://mecm-iis.corp.contoso.com/osd
+    Base URL of the OSD Web Service, e.g. https://mecm-iis.corp.contoso.com:8443
 
 .PARAMETER ApiKey
     API key that matches the value configured in the web service appsettings.json.
@@ -31,7 +31,7 @@
 .EXAMPLE
     # Run from a task sequence "Run PowerShell Script" step
     Submit-OSDLogs.ps1 `
-        -ServiceBaseUrl "https://mecm-iis.corp.contoso.com/osd" `
+        -ServiceBaseUrl "https://mecm-iis.corp.contoso.com:8443" `
         -ApiKey         "your-secret-key-here"
 #>
 [CmdletBinding()]

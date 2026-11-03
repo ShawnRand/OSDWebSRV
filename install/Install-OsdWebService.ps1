@@ -25,7 +25,7 @@
     IIS application pool name.  Default: OsdWebService
 
 .PARAMETER HttpsPort
-    Port for the HTTPS binding.  Default: 443
+    Port for the HTTPS binding.  Default: 8443 (keeps MECM's port 443 separate).
 
 .PARAMETER CertificateThumbprint
     Thumbprint of the TLS certificate already imported into the Local Machine
@@ -49,6 +49,7 @@
 .EXAMPLE
     .\Install-OsdWebService.ps1 `
         -PublishPath           C:\inetpub\OsdWebService `
+        -HttpsPort             8443 `
         -CertificateThumbprint 'AB12CD34...' `
         -AppPoolIdentity       'CORP\svc-osdwebservice'
     # The script will prompt for the password securely.
@@ -60,7 +61,7 @@ param(
 
     [string] $SiteName              = 'OsdWebService',
     [string] $AppPoolName           = 'OsdWebService',
-    [int]    $HttpsPort             = 443,
+    [int]    $HttpsPort             = 8443,
 
     [Parameter(Mandatory)]
     [string] $CertificateThumbprint,
@@ -267,4 +268,4 @@ Write-Host "       Invoke-RestMethod https://localhost:$HttpsPort/health"
 Write-Host ""
 Write-Host "MECM WMI access note:"
 Write-Host "  The identity '$identity' must be a member of the 'SMS Admins'"
-Write-Host "  local security group on $($Env:COMPUTERNAME -eq 'MECM-SERVER-FQDN' ? 'this server' : 'the MECM site server')."
+Write-Host "  local security group on the MECM site server."

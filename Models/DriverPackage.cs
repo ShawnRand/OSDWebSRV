@@ -7,6 +7,7 @@ public sealed class DriverPackage
     public string Version { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
     public string Manufacturer { get; init; } = string.Empty;
-    /// <summary>Source size in KB as reported by MECM.</summary>
+    public string DriverModel { get; init; } = string.Empty;
+    /// <summary>Package size in KB from SMS_DriverPackage.PackageSize.</summary>
     public long SourceSizeKb { get; init; }
 }

@@ -63,7 +63,7 @@ public sealed class MecmQueryService : IMecmQueryService
         scope.Connect();
 
         const string wql =
-            "SELECT PackageID, Name, Version, Description, Manufacturer, SourceSize " +
+            "SELECT PackageID, Name, Version, Description, DriverManufacturer, DriverModel, PackageSize " +
             "FROM SMS_DriverPackage ORDER BY Name";
 
         using var searcher = new ManagementObjectSearcher(scope, new ObjectQuery(wql));
@@ -73,12 +73,13 @@ public sealed class MecmQueryService : IMecmQueryService
         {
             result.Add(new DriverPackage
             {
-                PackageId    = obj["PackageID"]?.ToString()    ?? string.Empty,
-                Name         = obj["Name"]?.ToString()         ?? string.Empty,
-                Version      = obj["Version"]?.ToString()      ?? string.Empty,
-                Description  = obj["Description"]?.ToString()  ?? string.Empty,
-                Manufacturer = obj["Manufacturer"]?.ToString() ?? string.Empty,
-                SourceSizeKb = Convert.ToInt64(obj["SourceSize"] ?? 0L)
+                PackageId    = obj["PackageID"]?.ToString()          ?? string.Empty,
+                Name         = obj["Name"]?.ToString()               ?? string.Empty,
+                Version      = obj["Version"]?.ToString()            ?? string.Empty,
+                Description  = obj["Description"]?.ToString()        ?? string.Empty,
+                Manufacturer = obj["DriverManufacturer"]?.ToString() ?? string.Empty,
+                DriverModel  = obj["DriverModel"]?.ToString()        ?? string.Empty,
+                SourceSizeKb = Convert.ToInt64(obj["PackageSize"] ?? 0L)
             });
         }
 

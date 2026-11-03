@@ -8,13 +8,14 @@
     to select the correct driver package for the detected hardware model.
 
 .PARAMETER ServiceBaseUrl
-    Base URL of the OSD Web Service, e.g. https://mecm-iis.corp.contoso.com/osd
+    Base URL of the OSD Web Service, e.g. https://mecm-iis.corp.contoso.com:8443
 
 .PARAMETER ApiKey
     API key that matches the value configured in the web service.
 
 .PARAMETER FilterByManufacturer
-    Optional wildcard filter on the Manufacturer field (e.g. "Dell", "HP", "Lenovo").
+    Optional wildcard filter on the manufacturer response field, populated from
+    SMS_DriverPackage.DriverManufacturer (e.g. "Dell", "HP", "Lenovo").
 
 .PARAMETER FilterByName
     Optional wildcard filter on the Name field.
@@ -24,23 +25,32 @@
 
 .OUTPUTS
     PSCustomObject[]  — one object per driver package with the properties:
-      packageId, name, version, description, manufacturer, sourceSizeKb
+      packageId, name, version, description, manufacturer, driverModel, sourceSizeKb
 
 .EXAMPLE
-    # Find all HP driver packages and pick the first match for this model.
+    # Find all HP driver packages and require one exact hardware-model match.
     $packages = Get-DriverPackages.ps1 `
-                    -ServiceBaseUrl "https://mecm-iis.corp.contoso.com/osd" `
+                    -ServiceBaseUrl "https://mecm-iis.corp.contoso.com:8443" `
                     -ApiKey         "your-secret-key-here" `
                     -FilterByManufacturer "HP"
 
-    $model   = (Get-WmiObject -Class Win32_ComputerSystem).Model
-    $package = $packages | Where-Object { $_.name -like "*$model*" } | Select-Object -First 1
-
-    if ($package) {
-        $tsEnv = New-Object -ComObject Microsoft.SMS.TSEnvironment
-        $tsEnv.Value('OSDDriverPackageID') = $package.packageId
-        Write-Host "Selected driver package: $($package.name) ($($package.packageId))"
+    $model = (Get-WmiObject -Class Win32_ComputerSystem).Model
+    if ([string]::IsNullOrWhiteSpace($model)) {
+        throw 'Unable to determine the client hardware model.'
     }
+
+    $matches = @($packages | Where-Object {
+        -not [string]::IsNullOrWhiteSpace($_.driverModel) -and
+        $_.driverModel.Trim() -eq $model.Trim()
+    })
+    if ($matches.Count -ne 1) {
+        throw "Expected one driver package for model '$model'; found $($matches.Count)."
+    }
+
+    $package = $matches[0]
+    $tsEnv = New-Object -ComObject Microsoft.SMS.TSEnvironment
+    $tsEnv.Value('OSDDriverPackageID') = $package.packageId
+    Write-Host "Selected driver package: $($package.name) ($($package.packageId))"
 #>
 [CmdletBinding()]
 param(
